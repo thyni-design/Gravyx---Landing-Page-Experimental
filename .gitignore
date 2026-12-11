@@ -1,0 +1,14 @@
+# Configurações locais do editor/assistente
+.claude/
+
+# Arquivos de trabalho e materiais de apoio (fora do site publicado)
+projects_ps/
+assets/ref/
+assets/hero_video_making_off/
+COPY DA PÁGINA.docx
+Design_System_Gravyx.html
+
+# Sistema
+Thumbs.db
+desktop.ini
+.DS_Store

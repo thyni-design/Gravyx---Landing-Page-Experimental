@@ -1,0 +1,3267 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gravyx — A maneira inteligente de criar arte com IA</title>
+  <meta name="description" content="O Gravyx transforma geração de imagens com IA em um processo consistente, escalável e replicável para social medias e designers.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    /* ── RESET ─────────────────────────────────────── */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* ── DESIGN TOKENS (Design System Gravyx) ──────── */
+    :root {
+      --color-bg: #05070A;
+      --color-surface: #0A0E16;
+      --color-surface-2: #161C2C;
+      --color-surface-3: #1E293B;
+      --color-warm-dark: #334155;
+      --color-border: rgba(255, 255, 255, 0.10);
+      --color-border-warm: rgba(0, 161, 255, 0.25);
+      --color-text: #D3E3FF;
+      --color-text-muted: #8AA3C6;
+      --color-text-dark: #556B8A;
+      --color-accent: #00A1FF;
+      --color-accent-hover: #D3E3FF;
+      --color-accent-dark: #0040FF;
+      --color-accent-gradient: linear-gradient(135deg, #0040FF 0%, #00A1FF 47%, #D3E3FF 100%);
+      --color-success: #28C840;
+      --color-info: #22D3EE;
+
+      --font: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --text-xs: 11px;
+      --text-sm: 12px;
+      --text-base: 14px;
+      --text-lg: 16px;
+
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-5: 20px;
+      --space-6: 24px;
+      --space-8: 32px;
+      --space-12: 48px;
+      --space-16: 64px;
+
+      --radius-sm: 4px;
+      --radius-base: 6px;
+      --radius-lg: 8px;
+      --radius-full: 9999px;
+
+      --shadow-lg: rgba(0, 0, 0, 0.15) 0px 40px 80px 0px;
+      --shadow-glow: rgba(0, 161, 255, 0.20) 0px 0px 20px 0px;
+
+      --ease-fast: 150ms ease;
+      --ease-normal: 200ms ease;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--font);
+      background: var(--color-bg);
+      color: var(--color-text);
+      font-size: var(--text-base);
+      line-height: 1.6;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: inherit;
+    }
+
+    /* ── SCANLINES ─────────────────────────────────── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+      background: repeating-linear-gradient(0deg,
+          rgba(0, 0, 0, 0.03) 0px, rgba(0, 0, 0, 0.03) 1px,
+          transparent 1px, transparent 2px);
+    }
+
+    /* ── HEADER / TOPNAV ───────────────────────────── */
+    .topnav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 44px;
+      background: rgba(0, 0, 0, 0.85);
+      border-bottom: 1px solid var(--color-border);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      z-index: 100;
+      padding: 0 24px;
+    }
+
+    .topnav-logo {
+      padding-right: 20px;
+      font-size: var(--text-lg);
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      color: var(--color-text);
+      border-right: 1px solid var(--color-border);
+      height: 100%;
+      display: flex;
+      align-items: center;
+      text-decoration: none;
+      text-transform: uppercase;
+    }
+
+    .topnav-logo img {
+      display: block;
+      height: 20px;
+      width: auto;
+    }
+
+    .topnav-links {
+      display: flex;
+      align-items: center;
+      height: 100%;
+      margin-left: auto;
+      border-left: 1px solid var(--color-border);
+      list-style: none;
+    }
+
+    .topnav-links li {
+      height: 100%;
+    }
+
+    .topnav-link {
+      padding: 0 18px;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      font-size: var(--text-sm);
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      color: var(--color-text-muted);
+      text-decoration: none;
+      border-right: 1px solid var(--color-border);
+      transition: color var(--ease-fast);
+      text-transform: uppercase;
+    }
+
+    .topnav-link:hover,
+    .topnav-link[aria-current="page"] {
+      color: var(--color-text);
+    }
+
+    .topnav-cta {
+      padding: 0 20px;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      background: var(--color-accent-gradient);
+      color: #000;
+      font-size: var(--text-sm);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-decoration: none;
+      text-transform: uppercase;
+      white-space: nowrap;
+      transition: opacity var(--ease-fast);
+    }
+
+    .topnav-cta:hover {
+      opacity: 0.9;
+    }
+
+    .topnav-toggle {
+      display: none;
+      margin-left: auto;
+      height: 100%;
+      padding: 0 16px;
+      background: transparent;
+      border: none;
+      border-left: 1px solid var(--color-border);
+      color: var(--color-text);
+      font-family: monospace;
+      font-size: var(--text-xs);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    /* ── HERO ──────────────────────────────────────── */
+    .hero {
+      position: relative;
+      min-height: 80vh;
+      min-height: 80svh;
+      padding: calc(44px + var(--space-16)) 24px var(--space-16);
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    /* vídeo de fundo fixo, controlado pelo scroll */
+    .hero-video {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background: var(--color-bg);
+    }
+
+    .hero-video video {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.6;
+    }
+
+    .hero-video::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(90deg, rgba(5, 7, 10, 0.92) 0%, rgba(5, 7, 10, 0.6) 45%, rgba(5, 7, 10, 0.15) 100%),
+        linear-gradient(0deg, rgba(5, 7, 10, 0.9) 0%, transparent 30%);
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      background:
+        radial-gradient(ellipse 60% 80% at 72% 50%,
+          rgba(0, 64, 255, 0.18) 0%,
+          rgba(0, 161, 255, 0.08) 40%,
+          transparent 70%),
+        radial-gradient(ellipse 30% 50% at 72% 50%,
+          rgba(0, 161, 255, 0.25) 0%,
+          transparent 60%);
+    }
+
+    .hero-grid {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      opacity: 0.03;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 1) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 1) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+
+    .hero-inner {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 1440px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.4fr 0.8fr;
+      gap: var(--space-12);
+      align-items: center;
+    }
+
+    /* tag */
+    .hero-status {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      font-size: var(--text-xs);
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      color: var(--color-text-muted);
+      text-transform: uppercase;
+      margin-bottom: var(--space-6);
+      padding: 4px 10px;
+      border: 1px solid var(--color-border-warm);
+      font-family: monospace;
+    }
+
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--color-success);
+      flex-shrink: 0;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 0.4;
+      }
+    }
+
+    .hero h1 {
+      font-size: clamp(30px, calc(6.2vw - 10px), 74px);
+      font-weight: 900;
+      line-height: 0.92;
+      letter-spacing: -3px;
+      text-transform: uppercase;
+      margin-bottom: var(--space-8);
+      text-wrap: balance;
+    }
+
+    .hero h1 .dim {
+      background: var(--color-accent-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-sub {
+      font-size: var(--text-base);
+      color: var(--color-text-muted);
+      max-width: 520px;
+      line-height: 1.7;
+      margin-bottom: var(--space-8);
+      font-family: monospace;
+      border-left: 2px solid var(--color-accent);
+      padding-left: var(--space-3);
+    }
+
+    .hero-sub strong {
+      color: var(--color-text);
+      font-weight: 700;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: var(--space-4);
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      background: var(--color-accent-gradient);
+      color: #000;
+      border: none;
+      padding: 16px 32px;
+      font-size: var(--text-sm);
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      text-decoration: none;
+      cursor: pointer;
+      font-family: var(--font);
+      transition: opacity var(--ease-fast), box-shadow var(--ease-normal);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    .btn-primary:hover {
+      opacity: 0.9;
+      box-shadow: var(--shadow-glow);
+    }
+
+    .btn-primary .arrow {
+      transition: transform var(--ease-fast);
+    }
+
+    .btn-primary:hover .arrow {
+      transform: translateX(3px);
+    }
+
+    /* social proof */
+    .social-proof {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+    }
+
+    .avatars {
+      display: flex;
+    }
+
+    .avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: var(--radius-full);
+      border: 2px solid var(--color-bg);
+      background: var(--color-surface-3);
+      color: var(--color-text);
+      font-size: 10px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-left: -8px;
+    }
+
+    .avatar:first-child {
+      margin-left: 0;
+    }
+
+    .avatar:nth-child(2) {
+      background: var(--color-surface-2);
+    }
+
+    .avatar:nth-child(3) {
+      background: var(--color-warm-dark);
+    }
+
+    .avatar:nth-child(4) {
+      background: var(--color-accent-dark);
+    }
+
+    .social-proof-text {
+      font-size: var(--text-xs);
+      color: var(--color-text-muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      line-height: 1.4;
+    }
+
+    .social-proof-text strong {
+      display: block;
+      color: var(--color-text);
+      font-weight: 700;
+    }
+
+    .hero-meta {
+      display: flex;
+      gap: var(--space-4);
+      margin-top: var(--space-8);
+      flex-wrap: wrap;
+    }
+
+    .hero-meta-item {
+      font-size: var(--text-xs);
+      color: var(--color-text-dark);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .hero-meta-item::before {
+      content: '■';
+      color: var(--color-accent);
+      font-size: 7px;
+    }
+
+    /* ── VISUAL: FLUXO DE CRIAÇÃO ──────────────────── */
+    .hero-visual {
+      position: relative;
+      container-type: inline-size;
+    }
+
+    /* canvas em unidades relativas: 1000 x 700 (1cqw = 10 unidades) */
+    .flow {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1000 / 700;
+    }
+
+    .flow-lines {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      z-index: 0;
+    }
+
+    .flow-lines .wire {
+      fill: none;
+      stroke: rgba(211, 227, 255, 0.35);
+      stroke-width: 2;
+    }
+
+    .flow-lines .wire-flow {
+      fill: none;
+      stroke: var(--color-accent);
+      stroke-width: 2;
+      stroke-dasharray: 6 14;
+      animation: wire 1.6s linear infinite;
+      filter: drop-shadow(0 0 4px rgba(0, 161, 255, 0.8));
+    }
+
+    @keyframes wire {
+      to {
+        stroke-dashoffset: -40;
+      }
+    }
+
+    .flow-lines .port {
+      fill: var(--color-bg);
+      stroke: var(--color-text);
+      stroke-width: 2.5;
+    }
+
+    .flow-lines .spark {
+      fill: #D3E3FF;
+      filter: drop-shadow(0 0 6px #00A1FF);
+    }
+
+    /* posicionamento absoluto em % do canvas */
+    .fl {
+      position: absolute;
+      z-index: 1;
+    }
+
+    /* flutuação */
+    .float {
+      animation: float 6s ease-in-out infinite;
+    }
+
+    .float-1 { animation-delay: 0s; }
+    .float-2 { animation-delay: -1.5s; animation-duration: 7s; }
+    .float-3 { animation-delay: -3s; animation-duration: 6.5s; }
+    .float-4 { animation-delay: -0.8s; animation-duration: 8s; }
+    .float-5 { animation-delay: -2.2s; animation-duration: 5.5s; }
+
+    @keyframes float {
+
+      0%,
+      100% {
+        transform: translateY(0);
+      }
+
+      50% {
+        transform: translateY(-1.1cqw);
+      }
+    }
+
+    /* card de entrada (node) */
+    .in-card {
+      width: 30%;
+      background: rgba(10, 14, 22, 0.92);
+      border: 1px solid var(--color-border);
+      border-radius: 8px;
+      box-shadow: var(--shadow-lg);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      overflow: hidden;
+      transition: border-color var(--ease-fast);
+    }
+
+    .in-card:hover {
+      border-color: var(--color-accent);
+    }
+
+    .in-card.c-copy { left: 9%; top: 2.5%; }
+    .in-card.c-logo { left: 0%; top: 35.5%; }
+    .in-card.c-foto { left: 9%; top: 68.5%; }
+
+    .in-head {
+      display: flex;
+      align-items: center;
+      gap: 2cqw;
+      padding: 2cqw;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .in-icon {
+      width: 5cqw;
+      height: 5cqw;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: #fff;
+    }
+
+    .in-icon svg {
+      width: 55%;
+      height: 55%;
+    }
+
+    .ic-copy { background: linear-gradient(135deg, #00A1FF 0%, #D3E3FF 100%); color: #05070A; }
+    .ic-logo { background: linear-gradient(135deg, #0040FF 0%, #00A1FF 100%); }
+    .ic-foto { background: linear-gradient(135deg, #0040FF 0%, #22D3EE 100%); }
+
+    .in-title {
+      font-size: 2.3cqw;
+      font-weight: 600;
+      color: var(--color-text);
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .in-sub {
+      font-size: 1.4cqw;
+      color: var(--color-text-dark);
+      line-height: 1.3;
+      white-space: nowrap;
+    }
+
+    .in-more {
+      margin-left: auto;
+      color: var(--color-text-muted);
+      font-size: 2.4cqw;
+      line-height: 1;
+    }
+
+    .in-drop {
+      margin: 2cqw;
+      padding: 2.6cqw 1cqw;
+      background: var(--color-surface-2);
+      border: 1px dashed rgba(255, 255, 255, 0.08);
+      border-radius: 6px;
+      text-align: center;
+      font-size: 1.6cqw;
+      color: var(--color-text-muted);
+      white-space: nowrap;
+    }
+
+    .in-drop b {
+      font-weight: 400;
+      color: var(--color-text);
+      margin-right: 0.8cqw;
+    }
+
+    /* hub central */
+    .hub {
+      left: 47%;
+      top: 49.3%;
+      width: 15cqw;
+      height: 15cqw;
+      transform: translate(-50%, -50%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hub-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 1px solid rgba(0, 161, 255, 0.35);
+      animation: ring 3s ease-out infinite;
+    }
+
+    .hub-ring:nth-child(2) {
+      animation-delay: -1s;
+    }
+
+    .hub-ring:nth-child(3) {
+      animation-delay: -2s;
+    }
+
+    @keyframes ring {
+      0% {
+        transform: scale(0.55);
+        opacity: 0;
+      }
+
+      30% {
+        opacity: 1;
+      }
+
+      100% {
+        transform: scale(1.35);
+        opacity: 0;
+      }
+    }
+
+    .hub-core {
+      position: relative;
+      width: 62%;
+      height: 62%;
+      border-radius: 50%;
+      background: radial-gradient(circle at 50% 40%, #161C2C 0%, #0A0E16 70%);
+      border: 2px solid rgba(0, 161, 255, 0.6);
+      box-shadow: 0 0 30px rgba(0, 161, 255, 0.45), inset 0 0 20px rgba(0, 64, 255, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1.2cqw;
+    }
+
+    .hub-core::before {
+      content: '';
+      position: absolute;
+      inset: 18%;
+      border-radius: 50%;
+      border: 1px solid rgba(211, 227, 255, 0.15);
+    }
+
+    .hub-dot {
+      width: 1cqw;
+      height: 1cqw;
+      border-radius: 50%;
+      background: #00A1FF;
+    }
+
+    .hub-dot.lg {
+      width: 2.8cqw;
+      height: 2.8cqw;
+      background: radial-gradient(circle at 40% 35%, #D3E3FF 0%, #00A1FF 45%, #0040FF 100%);
+      box-shadow: 0 0 16px #00A1FF;
+      animation: pulse 2s infinite;
+    }
+
+    /* painel de resultados */
+    .results {
+      left: 56%;
+      top: 3%;
+      width: 29.5%;
+      background: rgba(10, 14, 22, 0.95);
+      border: 1px solid rgba(40, 200, 64, 0.25);
+      border-radius: 8px;
+      box-shadow: var(--shadow-lg), 0 0 40px rgba(0, 161, 255, 0.12);
+      overflow: hidden;
+    }
+
+    .res-head {
+      display: flex;
+      align-items: center;
+      gap: 2cqw;
+      padding: 2cqw;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .ic-res {
+      background: linear-gradient(135deg, #28C840 0%, #86efac 100%);
+      color: #05070A;
+    }
+
+    .res-body {
+      padding: 2cqw;
+    }
+
+    .poster {
+      position: relative;
+      aspect-ratio: 766 / 1163;
+      border-radius: 6px;
+      overflow: hidden;
+      background: var(--color-surface-2);
+    }
+
+    .poster img,
+    .thumb img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .poster-scan {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 30%;
+      top: -30%;
+      background: linear-gradient(180deg, transparent, rgba(0, 161, 255, 0.18), transparent);
+      animation: scan 4s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes scan {
+      0% {
+        top: -30%;
+      }
+
+      60%,
+      100% {
+        top: 100%;
+      }
+    }
+
+    /* miniaturas */
+    .thumb {
+      left: 88%;
+      width: 10%;
+      aspect-ratio: 1;
+      border-radius: 6px;
+      border: 1px solid var(--color-border);
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      background: var(--color-surface-2);
+    }
+
+    .thumb img {
+      object-position: center 15%;
+      transition: transform var(--ease-normal);
+    }
+
+    .thumb {
+      cursor: pointer;
+      transition: border-color var(--ease-fast), box-shadow var(--ease-normal);
+    }
+
+    .thumb:hover img,
+    .thumb.is-active img {
+      transform: scale(1.08);
+    }
+
+    .thumb.is-active {
+      border-color: var(--color-accent);
+      box-shadow: var(--shadow-lg), var(--shadow-glow);
+    }
+
+    .poster img {
+      transition: opacity 180ms ease;
+    }
+
+    .poster img.is-swapping {
+      opacity: 0;
+    }
+
+    .thumb.t1 { top: 13%; }
+    .thumb.t2 { top: 28.5%; }
+    .thumb.t3 { top: 44%; }
+    .thumb.t4 { top: 59.5%; }
+    .thumb.t5 { top: 75%; }
+
+    .hero-visual .glow {
+      position: absolute;
+      left: 47%;
+      top: 49%;
+      width: 60%;
+      aspect-ratio: 1;
+      transform: translate(-50%, -50%);
+      background: radial-gradient(circle, rgba(0, 161, 255, 0.18) 0%, transparent 60%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+/* ── SEÇÃO 2: PROBLEMA ─────────────────────────── */
+    .section {
+      position: relative;
+      padding: var(--space-16) 24px;
+      border-bottom: 1px solid var(--color-border);
+      overflow: hidden;
+    }
+
+    .problem {
+      padding-top: 96px;
+      padding-bottom: 96px;
+      z-index: 2;
+      border-bottom: none;
+    }
+
+    .problem-bg {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background: radial-gradient(ellipse 45% 70% at 80% 50%,
+          rgba(0, 64, 255, 0.12) 0%,
+          rgba(0, 161, 255, 0.05) 45%,
+          transparent 70%);
+    }
+
+    .problem-inner {
+      position: relative;
+      z-index: 1;
+      max-width: 1440px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      gap: var(--space-16);
+      align-items: center;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      margin-bottom: var(--space-6);
+    }
+
+    .section-index {
+      font-size: var(--text-xs);
+      font-weight: 700;
+      color: var(--color-accent);
+      letter-spacing: 0.1em;
+      font-family: monospace;
+      border: 1px solid var(--color-border-warm);
+      padding: 2px 7px;
+    }
+
+    .section-label {
+      font-size: var(--text-xs);
+      font-family: monospace;
+      color: var(--color-text-muted);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .problem h2 {
+      font-size: clamp(32px, 4.2vw, 56px);
+      font-weight: 900;
+      line-height: 0.95;
+      letter-spacing: -2px;
+      text-transform: uppercase;
+      margin-bottom: var(--space-8);
+      text-wrap: balance;
+    }
+
+    .problem h2 .dim {
+      display: block;
+      /* espaço extra para o gradiente cobrir acentos (ex.: o til de "NÃO") */
+      padding-top: 0.12em;
+      margin-top: -0.12em;
+      background: var(--color-accent-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .problem-text {
+      font-size: var(--text-lg);
+      color: var(--color-text-muted);
+      line-height: 1.7;
+      max-width: 520px;
+      margin-bottom: var(--space-6);
+    }
+
+    .problem-callout {
+      font-family: monospace;
+      font-size: var(--text-base);
+      line-height: 1.7;
+      color: var(--color-text);
+      border-left: 2px solid var(--color-accent);
+      padding: var(--space-3) var(--space-4);
+      background: rgba(0, 161, 255, 0.05);
+      max-width: 520px;
+    }
+
+    .problem-callout strong {
+      font-weight: 700;
+      background: var(--color-accent-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* galeria em loop (mesmo padrão dos depoimentos) */
+    .gallery {
+      position: relative;
+      min-width: 0;
+    }
+
+    .gallery-row {
+      padding: var(--space-2) 0;
+      -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
+      mask-image: linear-gradient(90deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
+    }
+
+    .gallery-row .marquee-track {
+      animation-duration: 40s;
+    }
+
+    .gallery-card {
+      flex: 0 0 auto;
+      width: clamp(200px, 17vw, 240px);
+      aspect-ratio: 287 / 446;
+      border: 1px solid var(--color-border);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--color-surface-2);
+      transition: border-color var(--ease-fast), box-shadow var(--ease-normal), transform var(--ease-normal);
+    }
+
+    .gallery-card img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .gallery-card:hover {
+      border-color: var(--color-accent);
+      box-shadow: var(--shadow-glow);
+      transform: translateY(-4px);
+    }
+
+    @media (min-width: 1200px) {
+      .section {
+        padding-left: 80px;
+        padding-right: 80px;
+      }
+    }
+
+    @media (max-width: 1024px) {
+      .problem-inner {
+        grid-template-columns: 1fr;
+        gap: var(--space-12);
+      }
+    }
+
+    @media (max-width: 560px) {
+      .problem {
+        padding-top: var(--space-16);
+        padding-bottom: var(--space-16);
+      }
+
+      .problem h2 {
+        letter-spacing: -1px;
+      }
+
+      .problem-text {
+        font-size: 15px;
+      }
+
+      .gallery-card {
+        width: 52vw;
+      }
+    }
+
+/* ── SEÇÃO 3: DEPOIMENTOS ──────────────────────── */
+    .testimonials {
+      --fade: 160px;
+      padding-top: calc(var(--fade) + var(--space-8));
+      padding-bottom: var(--space-12);
+      z-index: 2;
+      border-bottom: none;
+      /* degradê do vídeo para o preto no topo; continua preto na dobra 4 */
+      background: linear-gradient(180deg,
+          rgba(5, 7, 10, 0) 0%,
+          var(--color-bg) var(--fade),
+          var(--color-bg) 100%);
+    }
+
+    .testimonials-inner {
+      position: relative;
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+
+    .testimonials h2 {
+      font-size: clamp(28px, 3.4vw, 44px);
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: -1.5px;
+      text-transform: uppercase;
+      max-width: 22ch;
+      margin-bottom: var(--space-12);
+      text-wrap: balance;
+    }
+
+    .testimonials h2 .dim {
+      background: var(--color-accent-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* faixas em loop, de ponta a ponta da tela */
+    .marquee {
+      width: 100vw;
+      margin-left: calc(50% - 50vw);
+      display: grid;
+      gap: var(--space-4);
+    }
+
+    .marquee-row {
+      overflow: hidden;
+      -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 8%, #000 92%, transparent 100%);
+      mask-image: linear-gradient(90deg, transparent 0%, #000 8%, #000 92%, transparent 100%);
+    }
+
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      animation: marquee 60s linear infinite;
+    }
+
+    .marquee-row.reverse .marquee-track {
+      animation-direction: reverse;
+      animation-duration: 66s;
+    }
+
+    .marquee-row:hover .marquee-track {
+      animation-play-state: paused;
+    }
+
+    @keyframes marquee {
+      to {
+        transform: translateX(-50%);
+      }
+    }
+
+    .marquee-group {
+      display: flex;
+      gap: var(--space-4);
+      padding-right: var(--space-4);
+      list-style: none;
+    }
+
+    .t-card {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      width: 380px;
+      padding: var(--space-3) var(--space-6) var(--space-3) var(--space-3);
+      background: rgba(22, 28, 44, 0.75);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-full);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition: border-color var(--ease-fast), box-shadow var(--ease-normal);
+    }
+
+    .t-card:hover {
+      border-color: var(--color-accent);
+      box-shadow: var(--shadow-glow);
+    }
+
+    .t-avatar {
+      width: 48px;
+      height: 48px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: var(--text-sm);
+      font-weight: 700;
+      color: #fff;
+      background: linear-gradient(135deg, #0040FF 0%, #00A1FF 100%);
+      border: 2px solid rgba(211, 227, 255, 0.15);
+    }
+
+    .t-card:nth-child(3n+2) .t-avatar {
+      background: linear-gradient(135deg, #1E293B 0%, #00A1FF 100%);
+    }
+
+    .t-card:nth-child(3n+3) .t-avatar {
+      background: linear-gradient(135deg, #00A1FF 0%, #D3E3FF 100%);
+      color: #05070A;
+    }
+
+    .t-head {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      margin-bottom: 2px;
+    }
+
+    .t-name {
+      font-size: var(--text-base);
+      font-weight: 700;
+      color: var(--color-text);
+      white-space: nowrap;
+    }
+
+    .t-stars {
+      font-size: var(--text-sm);
+      letter-spacing: 1px;
+      color: #fcd34d;
+      line-height: 1;
+    }
+
+    .t-text {
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--color-text-muted);
+    }
+
+    @media (max-width: 560px) {
+      .testimonials {
+        --fade: 96px;
+      }
+
+      .testimonials h2 {
+        letter-spacing: -1px;
+        margin-bottom: var(--space-8);
+      }
+
+      .t-card {
+        width: 300px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .marquee-track {
+        animation: none;
+      }
+
+      .marquee-row {
+        overflow-x: auto;
+      }
+    }
+
+/* ── SEÇÃO 4: FUNCIONALIDADES ──────────────────── */
+    .features {
+      --fade: 160px;
+      padding-top: var(--space-16);
+      padding-bottom: 120px;
+      z-index: 2;
+      border-bottom: none;
+      /* preto sólido em toda a dobra, contínuo com a dobra 3 */
+      background: var(--color-bg);
+    }
+
+    .features-inner {
+      position: relative;
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+
+    .features-head {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+      gap: var(--space-12);
+      align-items: end;
+      margin-bottom: var(--space-12);
+    }
+
+    .features h2 {
+      font-size: clamp(30px, 3.8vw, 52px);
+      font-weight: 900;
+      line-height: 0.95;
+      letter-spacing: -2px;
+      text-transform: uppercase;
+      text-wrap: balance;
+    }
+
+    .features h2 .dim {
+      background: var(--color-accent-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      padding-top: 0.12em;
+      margin-top: -0.12em;
+    }
+
+    .features-sub {
+      font-family: monospace;
+      font-size: var(--text-base);
+      line-height: 1.7;
+      color: var(--color-text-muted);
+      border-left: 2px solid var(--color-accent);
+      padding-left: var(--space-3);
+      max-width: 440px;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-3);
+      list-style: none;
+    }
+
+    .feature-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      padding: var(--space-6);
+      background: rgba(10, 14, 22, 0.85);
+      border: 1px solid var(--color-border);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition: border-color var(--ease-fast), box-shadow var(--ease-normal), transform var(--ease-normal);
+    }
+
+    .feature-card::before {
+      content: '';
+      position: absolute;
+      left: -1px;
+      right: -1px;
+      top: -1px;
+      height: 2px;
+      background: var(--color-accent-gradient);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 300ms ease;
+    }
+
+    .feature-card:hover {
+      border-color: var(--color-accent);
+      box-shadow: var(--shadow-glow);
+      transform: translateY(-3px);
+    }
+
+    .feature-card:hover::before {
+      transform: scaleX(1);
+    }
+
+    .feature-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: var(--space-8);
+    }
+
+    .feature-icon {
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--color-accent);
+      border: 1px solid var(--color-border-warm);
+      background: rgba(0, 161, 255, 0.06);
+    }
+
+    .feature-icon svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .feature-num {
+      font-size: 32px;
+      font-weight: 900;
+      font-family: monospace;
+      color: var(--color-accent);
+      opacity: 0.3;
+      line-height: 1;
+      transition: opacity var(--ease-fast);
+    }
+
+    .feature-card:hover .feature-num {
+      opacity: 0.8;
+    }
+
+    .feature-title {
+      font-size: var(--text-lg);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--color-text);
+      margin-bottom: var(--space-2);
+    }
+
+    .feature-desc {
+      font-size: var(--text-base);
+      line-height: 1.6;
+      color: var(--color-text-muted);
+    }
+
+    @media (max-width: 1024px) {
+      .features-head {
+        grid-template-columns: 1fr;
+        gap: var(--space-6);
+      }
+
+      .features-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .features {
+        padding-top: var(--space-12);
+        padding-bottom: var(--space-16);
+      }
+
+      .features h2 {
+        letter-spacing: -1px;
+      }
+
+      .features-head {
+        margin-bottom: var(--space-8);
+      }
+
+      .features-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .feature-top {
+        margin-bottom: var(--space-6);
+      }
+    }
+
+/* ── SEÇÃO 5: PREÇOS ───────────────────────────── */
+    /* box preto de largura total, destacado das outras dobras */
+    .pricing {
+      position: relative;
+      padding-top: 120px;
+      padding-bottom: 120px;
+      z-index: 2;
+      background: #000;
+      border-top: 1px solid var(--color-border-warm);
+      border-bottom: 1px solid var(--color-border-warm);
+      box-shadow: 0 0 80px rgba(0, 161, 255, 0.10);
+    }
+
+    /* linhas em gradiente nas bordas de cima e de baixo */
+    .pricing::before,
+    .pricing::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 1px;
+      z-index: 1;
+      background: linear-gradient(90deg, transparent 0%, #0040FF 25%, #00A1FF 50%, #0040FF 75%, transparent 100%);
+      pointer-events: none;
+    }
+
+    .pricing::before {
+      top: -1px;
+    }
+
+    .pricing::after {
+      bottom: -1px;
+    }
+
+    .pricing-bg {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background: radial-gradient(ellipse 40% 55% at 50% 60%,
+          rgba(0, 64, 255, 0.16) 0%,
+          rgba(0, 161, 255, 0.06) 45%,
+          transparent 70%);
+    }
+
+    .pricing-inner {
+      position: relative;
+      z-index: 1;
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+
+    .pricing-head {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin-bottom: var(--space-16);
+    }
+
+    .pricing-head .section-header {
+      justify-content: center;
+    }
+
+    .pricing h2 {
+      font-size: clamp(30px, 3.8vw, 52px);
+      font-weight: 900;
+      line-height: 0.95;
+      letter-spacing: -2px;
+      text-transform: uppercase;
+      max-width: 18ch;
+      margin-bottom: var(--space-6);
+      text-wrap: balance;
+    }
+
+    .pricing h2 .dim {
+      background: var(--color-accent-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .pricing-sub {
+      font-family: monospace;
+      font-size: var(--text-base);
+      line-height: 1.7;
+      color: var(--color-text-muted);
+      max-width: 600px;
+    }
+
+    .plans {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-4);
+      align-items: stretch;
+      max-width: 1200px;
+      margin: 0 auto;
+      list-style: none;
+    }
+
+    /* seletor mensal / anual */
+    .billing-toggle {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      margin-top: var(--space-8);
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .billing-label {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-family: var(--font);
+      font-size: var(--text-sm);
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--color-text-dark);
+      padding: 4px 2px;
+      transition: color var(--ease-fast);
+    }
+
+    .billing-label:hover,
+    .billing-label.is-active {
+      color: var(--color-text);
+    }
+
+    .billing-switch {
+      position: relative;
+      width: 52px;
+      height: 28px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--color-border-warm);
+      background: var(--color-surface-3);
+      cursor: pointer;
+      transition: background var(--ease-normal);
+    }
+
+    .billing-knob {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--color-text-muted);
+      transition: transform var(--ease-normal), background var(--ease-normal), box-shadow var(--ease-normal);
+    }
+
+    .billing-switch[aria-checked="true"] .billing-knob {
+      transform: translateX(24px);
+      background: var(--color-accent-gradient);
+      box-shadow: 0 0 12px rgba(0, 161, 255, 0.6);
+    }
+
+    .billing-save {
+      font-size: var(--text-xs);
+      font-family: monospace;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--color-success);
+      border-left: 2px solid var(--color-success);
+      padding-left: var(--space-2);
+      margin-left: var(--space-2);
+      transition: opacity var(--ease-normal);
+    }
+
+    .pricing.is-monthly .billing-save {
+      opacity: 0.4;
+    }
+
+    .plan {
+      --lift: 0px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      padding: var(--space-8) var(--space-6) var(--space-6);
+      background: rgba(10, 14, 22, 0.9);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      translate: 0 var(--lift);
+      transition: translate 300ms cubic-bezier(0.22, 1, 0.36, 1), border-color var(--ease-fast), box-shadow 300ms ease;
+    }
+
+    /* efeito ao passar o mouse: o card sobe, ganha borda e brilho azul */
+    .plan:hover {
+      --lift: -8px;
+      border-color: var(--color-accent);
+      box-shadow: var(--shadow-lg), 0 0 32px rgba(0, 161, 255, 0.22);
+    }
+
+    .plan.featured {
+      background:
+        radial-gradient(ellipse 80% 50% at 50% 0%, rgba(0, 161, 255, 0.14) 0%, transparent 70%),
+        rgba(10, 14, 22, 0.95);
+      border-color: var(--color-accent);
+      box-shadow: var(--shadow-lg), 0 0 40px rgba(0, 161, 255, 0.18);
+      --lift: -16px;
+    }
+
+    .plan.featured:hover {
+      --lift: -24px;
+      box-shadow: var(--shadow-lg), 0 0 56px rgba(0, 161, 255, 0.32);
+    }
+
+    .plan.featured::before {
+      content: '';
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      top: -1px;
+      height: 2px;
+      background: var(--color-accent-gradient);
+    }
+
+    /* troca de preço animada */
+    .plan-value,
+    .plan-billing {
+      transition: opacity 160ms ease, transform 160ms ease;
+    }
+
+    .plan-value.is-swapping,
+    .plan-billing.is-swapping {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+
+    .plan-value {
+      display: inline-block;
+    }
+
+    .pricing.is-monthly .plan-old {
+      display: none;
+    }
+
+    .plan .btn-secondary {
+      width: 100%;
+      justify-content: center;
+      padding: 14px 24px;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      background: var(--color-surface-3);
+      color: var(--color-text);
+      border: 1px solid var(--color-border);
+      font-family: var(--font);
+      font-size: var(--text-sm);
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      text-decoration: none;
+      border-radius: var(--radius-sm);
+      transition: border-color var(--ease-fast), background var(--ease-fast);
+    }
+
+    .plan .btn-secondary:hover {
+      border-color: var(--color-accent);
+      background: var(--color-surface-2);
+    }
+
+    .plan-badge {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      font-size: 10px;
+      font-weight: 700;
+      font-family: monospace;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      color: var(--color-text-muted);
+      background: var(--color-surface-2);
+      border: 1px solid var(--color-border);
+    }
+
+    .plan.featured .plan-badge {
+      color: #000;
+      background: var(--color-accent-gradient);
+      border-color: transparent;
+    }
+
+    .plan-name {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      text-transform: uppercase;
+      margin-bottom: var(--space-2);
+    }
+
+    .plan.featured .plan-name {
+      background: var(--color-accent-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .plan-for {
+      font-size: var(--text-sm);
+      line-height: 1.6;
+      color: var(--color-text-muted);
+      min-height: 3.2em;
+      padding-bottom: var(--space-6);
+      margin-bottom: var(--space-6);
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .plan-price {
+      display: flex;
+      align-items: baseline;
+      gap: var(--space-2);
+      flex-wrap: wrap;
+      margin-bottom: var(--space-2);
+    }
+
+    .plan-old {
+      font-size: var(--text-lg);
+      font-weight: 500;
+      color: var(--color-text-dark);
+      text-decoration: line-through;
+    }
+
+    .plan-value {
+      font-size: clamp(36px, 3.6vw, 48px);
+      font-weight: 900;
+      letter-spacing: -2px;
+      line-height: 1;
+      color: var(--color-text);
+    }
+
+    .plan.featured .plan-value {
+      background: var(--color-accent-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .plan-period {
+      font-size: var(--text-base);
+      color: var(--color-text-muted);
+    }
+
+    .plan-billing {
+      font-size: var(--text-xs);
+      font-family: monospace;
+      letter-spacing: 0.04em;
+      color: var(--color-text-dark);
+      margin-bottom: var(--space-6);
+    }
+
+    .plan .btn-primary {
+      width: 100%;
+      justify-content: center;
+      padding: 14px 24px;
+      border-radius: var(--radius-sm);
+    }
+
+    .plan-badge,
+    .pay {
+      border-radius: var(--radius-sm);
+    }
+
+    .plan-quota {
+      border-radius: var(--radius-base);
+    }
+
+    .plan-pay {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: var(--space-2);
+      flex-wrap: wrap;
+      margin: var(--space-4) 0 var(--space-6);
+    }
+
+    .pay {
+      font-size: 9px;
+      font-weight: 700;
+      font-family: monospace;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--color-text-muted);
+      border: 1px solid var(--color-border);
+      padding: 3px 7px;
+    }
+
+    .plan-quota {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2);
+      padding: 10px 14px;
+      margin-bottom: var(--space-6);
+      border: 1px solid rgba(40, 200, 64, 0.35);
+      background: rgba(40, 200, 64, 0.06);
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--color-text);
+    }
+
+    .plan-quota svg {
+      width: 16px;
+      height: 16px;
+      color: var(--color-success);
+      flex-shrink: 0;
+    }
+
+    .plan-quota span {
+      color: var(--color-accent);
+      font-weight: 500;
+    }
+
+    .plan-list {
+      list-style: none;
+      display: grid;
+      gap: var(--space-3);
+    }
+
+    .plan-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-2);
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--color-text-muted);
+    }
+
+    .plan-list li::before {
+      content: '';
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+      margin-top: 2px;
+      background: var(--color-accent);
+      -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / contain no-repeat;
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / contain no-repeat;
+    }
+
+    @media (max-width: 1024px) {
+      .plans {
+        grid-template-columns: 1fr;
+        max-width: 480px;
+        gap: var(--space-8);
+      }
+
+      .plan.featured {
+        --lift: 0px;
+      }
+
+      .plan.featured:hover {
+        --lift: -8px;
+      }
+
+      .plan-for {
+        min-height: 0;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .pricing {
+        padding-top: var(--space-16);
+        padding-bottom: var(--space-16);
+      }
+
+      .pricing h2 {
+        letter-spacing: -1px;
+      }
+
+      .pricing-head {
+        margin-bottom: var(--space-12);
+      }
+    }
+
+/* ── SEÇÃO 6: PERGUNTAS FREQUENTES ─────────────── */
+    .faq {
+      --fade: 160px;
+      padding-top: 120px;
+      padding-bottom: 120px;
+      z-index: 2;
+      border-bottom: none;
+      /* azul acinzentado (surface) sólido em toda a dobra */
+      background: var(--color-surface);
+    }
+
+    .faq-inner {
+      position: relative;
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+      gap: var(--space-16);
+      align-items: start;
+    }
+
+    .faq-head {
+      position: sticky;
+      top: 96px;
+    }
+
+    .faq h2 {
+      font-size: clamp(30px, 3.8vw, 52px);
+      font-weight: 900;
+      line-height: 0.95;
+      letter-spacing: -2px;
+      text-transform: uppercase;
+      text-wrap: balance;
+    }
+
+    .faq h2 .dim {
+      display: block;
+      background: var(--color-accent-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .faq-list {
+      display: grid;
+      gap: var(--space-3);
+      list-style: none;
+    }
+
+    .faq-item {
+      background: var(--color-bg);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      transition: border-color var(--ease-fast), box-shadow var(--ease-normal);
+    }
+
+    .faq-item:hover {
+      border-color: var(--color-border-warm);
+    }
+
+    .faq-item[open] {
+      border-color: var(--color-accent);
+      box-shadow: var(--shadow-glow);
+    }
+
+    .faq-item summary {
+      display: flex;
+      align-items: center;
+      gap: var(--space-4);
+      padding: var(--space-5, 20px) var(--space-6);
+      cursor: pointer;
+      list-style: none;
+      font-size: var(--text-lg);
+      font-weight: 700;
+      line-height: 1.35;
+      color: var(--color-text);
+      user-select: none;
+    }
+
+    .faq-item summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .faq-num {
+      flex-shrink: 0;
+      font-family: monospace;
+      font-size: var(--text-sm);
+      font-weight: 700;
+      color: var(--color-accent);
+      opacity: 0.6;
+      transition: opacity var(--ease-fast);
+    }
+
+    .faq-item[open] .faq-num {
+      opacity: 1;
+    }
+
+    .faq-q {
+      flex: 1;
+    }
+
+    .faq-icon {
+      position: relative;
+      flex-shrink: 0;
+      width: 32px;
+      height: 32px;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      transition: border-color var(--ease-fast), background var(--ease-fast), transform 300ms ease;
+    }
+
+    .faq-icon::before,
+    .faq-icon::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 12px;
+      height: 2px;
+      margin: -1px 0 0 -6px;
+      background: var(--color-text-muted);
+      transition: transform 300ms ease, background var(--ease-fast);
+    }
+
+    .faq-icon::after {
+      transform: rotate(90deg);
+    }
+
+    .faq-item summary:hover .faq-icon {
+      border-color: var(--color-accent);
+    }
+
+    .faq-item[open] .faq-icon {
+      background: rgba(0, 161, 255, 0.1);
+      border-color: var(--color-accent);
+    }
+
+    .faq-item[open] .faq-icon::before,
+    .faq-item[open] .faq-icon::after {
+      background: var(--color-accent);
+    }
+
+    .faq-item[open] .faq-icon::after {
+      transform: rotate(0deg);
+    }
+
+    .faq-answer {
+      padding: 0 var(--space-6) var(--space-6) calc(var(--space-6) + 2ch + var(--space-4));
+    }
+
+    .faq-answer p {
+      font-size: var(--text-base);
+      line-height: 1.7;
+      color: var(--color-text-muted);
+      border-left: 2px solid var(--color-accent);
+      padding-left: var(--space-3);
+    }
+
+    @media (max-width: 1024px) {
+      .faq-inner {
+        grid-template-columns: 1fr;
+        gap: var(--space-8);
+      }
+
+      .faq-head {
+        position: static;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .faq {
+        padding-top: var(--space-16);
+        padding-bottom: var(--space-16);
+      }
+
+      .faq h2 {
+        letter-spacing: -1px;
+      }
+
+      .faq-item summary {
+        font-size: var(--text-base);
+        padding: var(--space-4);
+        gap: var(--space-3);
+      }
+
+      .faq-answer {
+        padding: 0 var(--space-4) var(--space-4);
+      }
+    }
+
+/* ── SEÇÃO 7: SUPORTE, CTA FINAL E RODAPÉ ──────── */
+    .closing {
+      position: relative;
+      z-index: 2;
+      background: #000;
+      padding: 120px 24px 0;
+      overflow: hidden;
+    }
+
+    /* passagem curta do azul acinzentado do FAQ para o preto */
+    .closing::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 80px;
+      background: linear-gradient(180deg, var(--color-surface) 0%, #000 100%);
+      pointer-events: none;
+    }
+
+    .closing-inner {
+      position: relative;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    /* suporte */
+    .support {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 280px;
+      align-items: center;
+      gap: var(--space-12);
+      padding: var(--space-16) var(--space-12);
+      border: 1px solid var(--color-border-warm);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 45% 90% at 85% 50%, rgba(0, 64, 255, 0.30) 0%, rgba(0, 161, 255, 0.08) 50%, transparent 75%),
+        var(--color-bg);
+      box-shadow: 0 0 60px rgba(0, 161, 255, 0.08);
+    }
+
+    /* textura de scanlines */
+    .support::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(0deg, transparent 0, transparent 3px, rgba(255, 255, 255, 0.015) 3px, rgba(255, 255, 255, 0.015) 4px);
+      pointer-events: none;
+    }
+
+    /* linha em gradiente no topo */
+    .support::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: -1px;
+      height: 2px;
+      background: var(--color-accent-gradient);
+    }
+
+    .support-text {
+      position: relative;
+      z-index: 1;
+    }
+
+    .support-text h2 {
+      font-size: clamp(32px, 4vw, 56px);
+      font-weight: 900;
+      line-height: 0.95;
+      letter-spacing: -2px;
+      text-transform: uppercase;
+      text-wrap: balance;
+      margin-bottom: var(--space-8);
+    }
+
+    .support-text h2 .dim {
+      display: block;
+      padding-top: 0.12em;
+      margin-top: -0.12em;
+      background: var(--color-accent-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .support-action {
+      display: flex;
+      align-items: center;
+      gap: var(--space-4);
+      flex-wrap: wrap;
+    }
+
+    .support .btn-primary {
+      padding: 18px 32px;
+      border-radius: var(--radius-sm);
+      box-shadow: 0 0 32px rgba(0, 161, 255, 0.35);
+    }
+
+    .support .btn-primary svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .support .btn-primary:hover {
+      opacity: 1;
+      box-shadow: 0 0 48px rgba(0, 161, 255, 0.55);
+    }
+
+    .support-note {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      padding: 8px 12px;
+      font-family: monospace;
+      font-size: var(--text-xs);
+      letter-spacing: 0.04em;
+      color: var(--color-text);
+      border: 1px solid rgba(40, 200, 64, 0.35);
+      background: rgba(40, 200, 64, 0.06);
+      border-radius: var(--radius-full);
+    }
+
+    .support-note::before {
+      content: '';
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--color-success);
+      box-shadow: 0 0 8px var(--color-success);
+      animation: support-blink 1.8s ease-in-out infinite;
+    }
+
+    @keyframes support-blink {
+      50% { opacity: 0.35; }
+    }
+
+    /* visual: balão de chat com ondas pulsando */
+    .support-visual {
+      position: relative;
+      z-index: 1;
+      justify-self: center;
+      width: min(280px, 100%);
+      aspect-ratio: 1;
+      display: grid;
+      place-items: center;
+    }
+
+    .support-ring {
+      position: absolute;
+      inset: 0;
+      margin: auto;
+      border: 1px solid var(--color-border-warm);
+      border-radius: 50%;
+    }
+
+    .support-ring.r1 { width: 46%; height: 46%; }
+    .support-ring.r2 { width: 70%; height: 70%; border-style: dashed; opacity: 0.7; animation: support-spin 24s linear infinite; }
+    .support-ring.r3 { width: 96%; height: 96%; opacity: 0.4; }
+
+    .support-pulse {
+      position: absolute;
+      inset: 0;
+      margin: auto;
+      width: 46%;
+      height: 46%;
+      border: 1px solid var(--color-accent);
+      border-radius: 50%;
+      animation: support-pulse 2.6s ease-out infinite;
+    }
+
+    .support-pulse.p2 {
+      animation-delay: 1.3s;
+    }
+
+    @keyframes support-pulse {
+      from { transform: scale(1); opacity: 0.8; }
+      to { transform: scale(2.1); opacity: 0; }
+    }
+
+    @keyframes support-spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .support-core {
+      position: relative;
+      width: 34%;
+      aspect-ratio: 1;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--color-accent-gradient);
+      color: #000;
+      box-shadow: 0 0 40px rgba(0, 161, 255, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.3);
+    }
+
+    .support-core svg {
+      width: 44%;
+      height: 44%;
+    }
+
+    .support-dot {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--color-accent);
+      box-shadow: 0 0 12px var(--color-accent);
+    }
+
+    .support-dot.d1 { top: 14%; left: 22%; animation: float 5s ease-in-out infinite; }
+    .support-dot.d2 { bottom: 18%; right: 14%; width: 7px; height: 7px; background: var(--color-info); animation: float 6s ease-in-out infinite reverse; }
+    .support-dot.d3 { top: 30%; right: 6%; width: 6px; height: 6px; background: var(--color-success); box-shadow: 0 0 10px var(--color-success); animation: float 7s ease-in-out infinite; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .support-pulse,
+      .support-ring.r2,
+      .support-dot,
+      .support-note::before {
+        animation: none;
+      }
+    }
+    /* rodapé */
+    .site-footer {
+      padding: var(--space-16) 0 var(--space-8);
+      margin-top: var(--space-16);
+      border-top: 1px solid var(--color-border);
+    }
+
+    .footer-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-8);
+      flex-wrap: wrap;
+      padding-bottom: var(--space-8);
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .footer-logo img {
+      display: block;
+      height: 22px;
+      width: auto;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2) var(--space-6);
+      list-style: none;
+    }
+
+    .footer-links a {
+      font-size: var(--text-sm);
+      color: var(--color-text-muted);
+      text-decoration: none;
+      transition: color var(--ease-fast);
+    }
+
+    .footer-links a:hover {
+      color: var(--color-accent);
+    }
+
+    .footer-bottom {
+      display: grid;
+      gap: var(--space-4);
+      padding-top: var(--space-8);
+    }
+
+    .footer-copy {
+      font-family: monospace;
+      font-size: var(--text-xs);
+      letter-spacing: 0.04em;
+      color: var(--color-text-muted);
+    }
+
+    .footer-disclaimer {
+      font-size: var(--text-xs);
+      line-height: 1.7;
+      color: var(--color-text-dark);
+      max-width: 900px;
+    }
+
+    .footer-disclaimer strong {
+      color: var(--color-text-muted);
+      font-weight: 700;
+    }
+
+    @media (max-width: 960px) {
+      .support {
+        grid-template-columns: 1fr;
+        padding: var(--space-12) var(--space-8);
+        background:
+          radial-gradient(ellipse 80% 45% at 50% 100%, rgba(0, 64, 255, 0.30) 0%, rgba(0, 161, 255, 0.08) 50%, transparent 75%),
+          var(--color-bg);
+      }
+
+      .support-visual {
+        grid-row: 1;
+        width: 180px;
+      }
+
+      .support-text {
+        text-align: center;
+      }
+
+      .support-text .section-header,
+      .support-action {
+        justify-content: center;
+      }
+    }
+
+    @media (max-width: 860px) {
+      .footer-top {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .closing {
+        padding-top: var(--space-16);
+      }
+
+      .support {
+        padding: var(--space-8) var(--space-4);
+        gap: var(--space-6);
+      }
+
+      .support-text h2 {
+        letter-spacing: -1px;
+        margin-bottom: var(--space-6);
+      }
+
+      .support .btn-primary {
+        width: 100%;
+        justify-content: center;
+        padding: 18px 20px;
+      }
+
+      .support-visual {
+        width: 140px;
+      }
+    }
+/* ── RESPONSIVE ────────────────────────────────── */
+    @media (min-width: 1200px) {
+
+      .topnav,
+      .hero {
+        padding-left: 80px;
+        padding-right: 80px;
+      }
+    }
+
+    @media (max-width: 1024px) {
+      .hero-inner {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-visual {
+        max-width: 720px;
+        width: 100%;
+      }
+    }
+
+    @media (min-width: 1025px) {
+      .hero-inner {
+        gap: var(--space-8);
+      }
+    }
+
+    @media (min-width: 1200px) {
+      .hero-visual {
+        margin-right: -56px;
+      }
+    }
+
+    @media (max-width: 860px) {
+      .topnav-toggle {
+        display: flex;
+        align-items: center;
+      }
+
+      .topnav-links {
+        display: none;
+        position: absolute;
+        top: 44px;
+        left: 0;
+        right: 0;
+        height: auto;
+        flex-direction: column;
+        align-items: stretch;
+        background: rgba(0, 0, 0, 0.95);
+        border-left: none;
+        border-bottom: 1px solid var(--color-border);
+      }
+
+      .topnav-links.open {
+        display: flex;
+      }
+
+      .topnav-link,
+      .topnav-cta {
+        height: 48px;
+        padding: 0 24px;
+        border-right: none;
+        border-top: 1px solid var(--color-border);
+      }
+    }
+
+    @media (max-width: 560px) {
+      .hero {
+        padding-top: calc(44px + var(--space-12));
+        padding-bottom: var(--space-12);
+      }
+
+      .hero h1 {
+        font-size: clamp(26px, 8.6vw, 30px);
+        letter-spacing: -2px;
+      }
+
+      .btn-primary {
+        width: 100%;
+        justify-content: center;
+      }
+
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+      .dot,
+      .float,
+      .hub-ring,
+      .hub-dot.lg,
+      .wire-flow,
+      .poster-scan {
+        animation: none;
+      }
+
+      .flow-lines .spark {
+        display: none;
+      }
+
+      html {
+        scroll-behavior: auto;
+      }
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--color-accent);
+      outline-offset: 2px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ══════════ 1. CABEÇALHO ══════════ -->
+  <header class="topnav">
+    <a href="#inicio" class="topnav-logo" aria-label="Gravyx — início"><img src="assets/gravyx-logo.svg" alt="Gravyx" width="562" height="113"></a>
+
+    <button class="topnav-toggle" aria-expanded="false" aria-controls="menu" type="button">Menu ≡</button>
+
+    <ul class="topnav-links" id="menu">
+      <li><a href="#inicio" class="topnav-link" aria-current="page">Início</a></li>
+      <li><a href="#resultados" class="topnav-link">Resultados</a></li>
+      <li><a href="#precos" class="topnav-link">Preços</a></li>
+      <li><a href="#sobre" class="topnav-link">Sobre</a></li>
+      <li><a href="#login" class="topnav-link">Login</a></li>
+      <li><a href="#precos" class="topnav-cta">Testar Grátis →</a></li>
+    </ul>
+  </header>
+
+  <main>
+    <!-- ══════════ 2. HERO ══════════ -->
+    <section class="hero" id="inicio">
+      <div class="hero-video" aria-hidden="true">
+        <video src="assets/hero_video_scrub.mp4" muted playsinline preload="auto" disablepictureinpicture></video>
+      </div>
+      <div class="hero-bg" aria-hidden="true"></div>
+      <div class="hero-grid" aria-hidden="true"></div>
+
+      <div class="hero-inner">
+        <!-- Texto -->
+        <div class="hero-content">
+          <div class="hero-status">
+            <span class="dot" aria-hidden="true"></span>
+            Inteligência Artificial
+          </div>
+
+          <h1>A maneira inteligente de <span class="dim">criar arte com IA.</span></h1>
+
+          <p class="hero-sub">
+            O Gravyx é a plataforma que transforma geração de imagens com IA em um processo
+            consistente, escalável e replicável – para social medias e designers que precisam
+            de <strong>resultado, não de sorte.</strong>
+          </p>
+
+          <div class="hero-actions">
+            <a href="#precos" class="btn-primary">Quero assinar agora <span class="arrow">→</span></a>
+
+            <div class="social-proof">
+              <div class="avatars" aria-hidden="true">
+                <span class="avatar">RA</span>
+                <span class="avatar">TC</span>
+                <span class="avatar">BM</span>
+                <span class="avatar">GL</span>
+              </div>
+              <div class="social-proof-text">
+                Junte-se a
+                <strong>+4000 criadores</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-meta">
+            <span class="hero-meta-item">Consistente</span>
+            <span class="hero-meta-item">Escalável</span>
+            <span class="hero-meta-item">Replicável</span>
+          </div>
+        </div>
+
+        <!-- Visual: fluxo de criação -->
+        <div class="hero-visual" aria-hidden="true">
+          <div class="flow">
+            <div class="glow"></div>
+
+            <!-- conexões (viewBox 1000 x 700) -->
+            <svg class="flow-lines" viewBox="0 0 1000 700" preserveAspectRatio="none">
+              <path id="w-copy" class="wire" d="M 360 75 H 440 Q 470 75 470 105 V 290" />
+              <path id="w-foto" class="wire" d="M 360 555 H 440 Q 470 555 470 525 V 400" />
+              <path id="w-logo" class="wire" d="M 270 345 H 395" />
+              <path id="w-out" class="wire" d="M 545 345 H 600" />
+
+              <path class="wire-flow" d="M 360 75 H 440 Q 470 75 470 105 V 290" />
+              <path class="wire-flow" d="M 360 555 H 440 Q 470 555 470 525 V 400" />
+              <path class="wire-flow" d="M 270 345 H 395" />
+              <path class="wire-flow" d="M 545 345 H 600" />
+
+              <circle class="spark" r="4">
+                <animateMotion dur="2.4s" repeatCount="indefinite"><mpath href="#w-copy" /></animateMotion>
+              </circle>
+              <circle class="spark" r="4">
+                <animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite"><mpath href="#w-foto" /></animateMotion>
+              </circle>
+              <circle class="spark" r="4">
+                <animateMotion dur="1.6s" begin="-0.6s" repeatCount="indefinite"><mpath href="#w-logo" /></animateMotion>
+              </circle>
+              <circle class="spark" r="4">
+                <animateMotion dur="1.2s" repeatCount="indefinite"><mpath href="#w-out" /></animateMotion>
+              </circle>
+
+              <circle class="port" cx="395" cy="345" r="7" />
+              <circle class="port" cx="545" cy="345" r="7" />
+            </svg>
+
+            <!-- entradas -->
+            <div class="fl float float-1 in-card c-copy">
+              <div class="in-head">
+                <span class="in-icon ic-copy">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 6h14M12 6v13M9 19h6" /></svg>
+                </span>
+                <div>
+                  <div class="in-title">Sua copy aqui</div>
+                  <div class="in-sub">Coloque seu arquivo aqui</div>
+                </div>
+                <span class="in-more">⋮</span>
+              </div>
+              <div class="in-drop"><b>+</b>Escreva ou cole seu prompt</div>
+            </div>
+
+            <div class="fl float float-2 in-card c-logo">
+              <div class="in-head">
+                <span class="in-icon ic-logo">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2" /><path d="M3.5 16l5-5 4 4 3-3 5 5" /><circle cx="15.5" cy="9" r="1.5" /></svg>
+                </span>
+                <div>
+                  <div class="in-title">Sua Logo aqui</div>
+                  <div class="in-sub">Coloque seu arquivo aqui</div>
+                </div>
+                <span class="in-more">⋮</span>
+              </div>
+              <div class="in-drop"><b>+</b>Arraste ou Clique aqui</div>
+            </div>
+
+            <div class="fl float float-3 in-card c-foto">
+              <div class="in-head">
+                <span class="in-icon ic-foto">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2" /><path d="M3.5 16l5-5 4 4 3-3 5 5" /><circle cx="15.5" cy="9" r="1.5" /></svg>
+                </span>
+                <div>
+                  <div class="in-title">Sua Foto aqui</div>
+                  <div class="in-sub">Coloque seu arquivo aqui</div>
+                </div>
+                <span class="in-more">⋮</span>
+              </div>
+              <div class="in-drop"><b>+</b>Arraste ou Clique aqui</div>
+            </div>
+
+            <!-- hub -->
+            <div class="fl hub">
+              <span class="hub-ring"></span>
+              <span class="hub-ring"></span>
+              <span class="hub-ring"></span>
+              <div class="hub-core">
+                <span class="hub-dot"></span>
+                <span class="hub-dot lg"></span>
+                <span class="hub-dot"></span>
+              </div>
+            </div>
+
+            <!-- resultados -->
+            <div class="fl float float-4 results">
+              <div class="res-head">
+                <span class="in-icon ic-res">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" /><path d="M18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z" /></svg>
+                </span>
+                <div>
+                  <div class="in-title">Resultados</div>
+                  <div class="in-sub">12 Imagens</div>
+                </div>
+                <span class="in-more">⋮</span>
+              </div>
+              <div class="res-body">
+                <div class="poster">
+                  <img src="assets/hero-box/hero_box_principal-1.webp" alt="" width="766" height="1163" decoding="async">
+                  <span class="poster-scan"></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- miniaturas -->
+            <div class="fl float float-1 thumb t1"><img src="assets/hero-box/hero_box-2.webp" alt="" width="239" height="335" decoding="async"></div>
+            <div class="fl float float-3 thumb t2"><img src="assets/hero-box/hero_box_3.webp" alt="" width="239" height="335" decoding="async"></div>
+            <div class="fl float float-5 thumb t3"><img src="assets/hero-box/hero_box-4.webp" alt="" width="239" height="335" decoding="async"></div>
+            <div class="fl float float-2 thumb t4"><img src="assets/hero-box/hero_box_5.webp" alt="" width="239" height="335" decoding="async"></div>
+            <div class="fl float float-4 thumb t5"><img src="assets/hero-box/hero_box_6.webp" alt="" width="239" height="335" decoding="async"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════ 3. PROBLEMA ══════════ -->
+    <section class="section problem" id="problema" aria-labelledby="problema-titulo">
+      <div class="problem-bg" aria-hidden="true"></div>
+
+      <div class="problem-inner">
+        <!-- Texto -->
+        <div class="problem-content">
+          <div class="section-header">
+            <span class="section-index">02</span>
+            <span class="section-label">// O problema</span>
+          </div>
+
+          <h2 id="problema-titulo">Você é bom. <span class="dim">Mas a IA não te obedece.</span></h2>
+
+          <p class="problem-text">
+            Você já passou horas tentando criar uma arte com IA e no final nem usou de tão ruim.
+            Ajustou o prompt palavra por palavra. E ainda assim o resultado foi diferente.
+          </p>
+
+          <p class="problem-callout">
+            Isso não é falta de habilidade — <strong>é falta de sistema.</strong>
+          </p>
+        </div>
+
+        <!-- Carrossel -->
+        <div class="gallery" role="region" aria-label="Exemplos de artes criadas com IA">
+          <div class="marquee-row gallery-row">
+            <div class="marquee-track">
+              <ul class="marquee-group">
+                <li class="gallery-card"><img src="assets/carrossel/carrossel_1.png" alt="Arte de exemplo 1 de 8" width="287" height="446" loading="lazy" decoding="async"></li>
+                <li class="gallery-card"><img src="assets/carrossel/carrossel_2.png" alt="Arte de exemplo 2 de 8" width="287" height="446" loading="lazy" decoding="async"></li>
+                <li class="gallery-card"><img src="assets/carrossel/carrossel_3.png" alt="Arte de exemplo 3 de 8" width="287" height="446" loading="lazy" decoding="async"></li>
+                <li class="gallery-card"><img src="assets/carrossel/carrossel_4.png" alt="Arte de exemplo 4 de 8" width="287" height="446" loading="lazy" decoding="async"></li>
+                <li class="gallery-card"><img src="assets/carrossel/carrossel_5.png" alt="Arte de exemplo 5 de 8" width="287" height="446" loading="lazy" decoding="async"></li>
+                <li class="gallery-card"><img src="assets/carrossel/carrossel_6.png" alt="Arte de exemplo 6 de 8" width="287" height="446" loading="lazy" decoding="async"></li>
+                <li class="gallery-card"><img src="assets/carrossel/carrossel_7.png" alt="Arte de exemplo 7 de 8" width="287" height="446" loading="lazy" decoding="async"></li>
+                <li class="gallery-card"><img src="assets/carrossel/carrossel_8.png" alt="Arte de exemplo 8 de 8" width="287" height="446" loading="lazy" decoding="async"></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════ 4. DEPOIMENTOS ══════════ -->
+    <section class="section testimonials" id="resultados" aria-labelledby="resultados-titulo">
+      <div class="testimonials-inner">
+        <div class="section-header">
+          <span class="section-index">03</span>
+          <span class="section-label">// Resultados</span>
+        </div>
+
+        <h2 id="resultados-titulo">Esses foram os resultados de alguns membros <span class="dim">nas primeiras horas usando a ferramenta</span></h2>
+
+        <div class="marquee">
+          <div class="marquee-row">
+            <div class="marquee-track">
+              <ul class="marquee-group">
+                <li class="t-card"><span class="t-avatar" aria-hidden="true">RA</span><div><div class="t-head"><span class="t-name">Renata Alves</span><span class="t-stars" role="img" aria-label="5 de 5 estrelas">★★★★★</span></div><p class="t-text">"fiz 8 artes pro meu cliente em 20 min, ele achou q eu tinha uma equipe kkkk"</p></div></li>
+                <li class="t-card"><span class="t-avatar" aria-hidden="true">TC</span><div><div class="t-head"><span class="t-name">Thiago Costa</span><span class="t-stars" role="img" aria-label="5 de 5 estrelas">★★★★★</span></div><p class="t-text">"testei tudo q é ferramenta de IA e nenhuma chegou perto dessa aqui"</p></div></li>
+                <li class="t-card"><span class="t-avatar" aria-hidden="true">BM</span><div><div class="t-head"><span class="t-name">Bruna Martins</span><span class="t-stars" role="img" aria-label="5 de 5 estrelas">★★★★★</span></div><p class="t-text">"to usando há 3 dias e já faturei mais do que o mês inteiro passado com design"</p></div></li>
+                <li class="t-card"><span class="t-avatar" aria-hidden="true">GL</span><div><div class="t-head"><span class="t-name">Gabriel Lima</span><span class="t-stars" role="img" aria-label="5 de 5 estrelas">★★★★★</span></div><p class="t-text">"a qualidade das imagens é absurda, parece coisa de estúdio profissional"</p></div></li>
+                <li class="t-card"><span class="t-avatar" aria-hidden="true">FS</span><div><div class="t-head"><span class="t-name">Fernanda Silva</span><span class="t-stars" role="img" aria-label="5 de 5 estrelas">★★★★★</span></div><p class="t-text">"comecei a usar ontem e meu feed do instagram já mudou completamente"</p></div></li>
+                <li class="t-card"><span class="t-avatar" aria-hidden="true">DM</span><div><div class="t-head"><span class="t-name">Diego Moreira</span><span class="t-stars" role="img" aria-label="5 de 5 estrelas">★★★★★</span></div><p class="t-text">"meu sócio não acreditou que fui eu que fiz kkk nunca mais volto pro canva"</p></div></li>
+                <li class="t-card"><span class="t-avatar" aria-hidden="true">JS</span><div><div class="t-head"><span class="t-name">Juliana Santos</span><span class="t-stars" role="img" aria-label="5 de 5 estrelas">★★★★★</span></div><p class="t-text">"achei que ia ser complicado mas em 15 min já tava entregando arte pro cliente"</p></div></li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="marquee-row reverse">
+            <div class="marquee-track">
+              <ul class="marquee-group">
+                <li class="t-card"><span class="t-avatar" aria-hidden="true">RP</span><div><div class="t-head"><span class="t-name">Rodrigo Pires</span><span class="t-stars" role="img" aria-label="5 de 5 estrelas">★★★★★</span></div><p class="t-text">"dobrei o meu preço por arte e os clientes continuaram comprando, a qualidade justifica"</p></div></li>
+                <li class="t-card"><span class="t-avatar" aria-hidden="true">MC</span><div><div class="t-head"><span class="t-name">Marina Castro</span><span class="t-stars" role="img" aria-label="5 de 5 estrelas">★★★★★</span></div><p class="t-text">"sou empreendedora e nunca soube mexer com design, agora faço minha própria arte e fica melhor do q pagando alguém"</p></div></li>
+                <li class="t-card"><span class="t-avatar" aria-hidden="true">PL</span><div><div class="t-head"><span class="t-name">Paula Lima</span><span class="t-stars" role="img" aria-label="5 de 5 estrelas">★★★★★</span></div><p class="t-text">"mostrei pro meu marido uma arte que eu mesma fiz e ele perguntou se eu tinha contratado alguém kkk"</p></div></li>
+                <li class="t-card"><span class="t-avatar" aria-hidden="true">KS</span><div><div class="t-head"><span class="t-name">Karina Sousa</span><span class="t-stars" role="img" aria-label="5 de 5 estrelas">★★★★★</span></div><p class="t-text">"peguei 3 clientes novos mostrando o portfólio que montei com o gravyx, sem experiência em design antes"</p></div></li>
+                <li class="t-card"><span class="t-avatar" aria-hidden="true">CO</span><div><div class="t-head"><span class="t-name">Carlos Oliveira</span><span class="t-stars" role="img" aria-label="5 de 5 estrelas">★★★★★</span></div><p class="t-text">"meu chefe perguntou se a gente tinha contratado designer novo, eu falei q era eu mesmo kkkk"</p></div></li>
+                <li class="t-card"><span class="t-avatar" aria-hidden="true">RS</span><div><div class="t-head"><span class="t-name">Renata Souza</span><span class="t-stars" role="img" aria-label="5 de 5 estrelas">★★★★★</span></div><p class="t-text">"carrossel que levava 2h pra fazer agora entrego em 20 min, mudou minha vida"</p></div></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════ 5. FUNCIONALIDADES ══════════ -->
+    <section class="section features" id="funcionalidades" aria-labelledby="funcionalidades-titulo">
+      <div class="features-inner">
+        <div class="section-header">
+          <span class="section-index">04</span>
+          <span class="section-label">// Funcionalidades</span>
+        </div>
+
+        <div class="features-head">
+          <h2 id="funcionalidades-titulo">O poder de criação que você <span class="dim">só encontra no Gravyx</span></h2>
+          <p class="features-sub">Onde a inteligência artificial deixa de ser confusa e se torna uma extensão da sua mente criativa.</p>
+        </div>
+
+        <ul class="features-grid">
+          <li class="feature-card">
+            <div class="feature-top">
+              <span class="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="6" height="6" /><rect x="15" y="3" width="6" height="6" /><rect x="9" y="15" width="6" height="6" /><path d="M6 9v3h12V9M12 12v3" /></svg>
+              </span>
+              <span class="feature-num" aria-hidden="true">01</span>
+            </div>
+            <h3 class="feature-title">Estruturado em Nodes</h3>
+            <p class="feature-desc">Organize sua criação com blocos inteligentes que conectam referência, direção criativa e geração final – tudo de forma visual e organizada.</p>
+          </li>
+
+          <li class="feature-card">
+            <div class="feature-top">
+              <span class="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 14-5.3L20 9" /><path d="M20 4v5h-5" /><path d="M20 12a8 8 0 0 1-14 5.3L4 15" /><path d="M4 20v-5h5" /></svg>
+              </span>
+              <span class="feature-num" aria-hidden="true">02</span>
+            </div>
+            <h3 class="feature-title">Fluxos Reutilizáveis</h3>
+            <p class="feature-desc">Crie sistemas de identidade visual, estruturas de criativos e processos completos. Não se limite a imagens isoladas; construa um ecossistema visual.</p>
+          </li>
+
+          <li class="feature-card">
+            <div class="feature-top">
+              <span class="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.5" /><circle cx="12" cy="12" r="6" /><circle cx="12" cy="12" r="9.5" /></svg>
+              </span>
+              <span class="feature-num" aria-hidden="true">03</span>
+            </div>
+            <h3 class="feature-title">Escala com o Node Gravity</h3>
+            <p class="feature-desc">Condense informações complexas, mantenha uma consistência visual impecável e produza em volume sem perder a direção estética.</p>
+          </li>
+
+          <li class="feature-card">
+            <div class="feature-top">
+              <span class="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11" /><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2" /></svg>
+              </span>
+              <span class="feature-num" aria-hidden="true">04</span>
+            </div>
+            <h3 class="feature-title">Criação com Método</h3>
+            <p class="feature-desc">Pare de improvisar com prompts soltos. Trabalhe com uma estrutura previsível, organizada e escalável para obter resultados consistentes.</p>
+          </li>
+
+          <li class="feature-card">
+            <div class="feature-top">
+              <span class="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h8M8 6v8" /><path d="M13 10h7v10h-9v-4" /><path d="M13 18l2.5-3 2 2 2.5-3" /></svg>
+              </span>
+              <span class="feature-num" aria-hidden="true">05</span>
+            </div>
+            <h3 class="feature-title">Geração Text-to-Image</h3>
+            <p class="feature-desc">Transforme textos simples em imagens hiper-realistas e artísticas em segundos, explorando possibilidades infinitas.</p>
+          </li>
+
+          <li class="feature-card">
+            <div class="feature-top">
+              <span class="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10" /><circle cx="16" cy="7" r="2" /><circle cx="8" cy="17" r="2" /></svg>
+              </span>
+              <span class="feature-num" aria-hidden="true">06</span>
+            </div>
+            <h3 class="feature-title">Controle Avançado de Estilos</h3>
+            <p class="feature-desc">Mantenha a mesma paleta de cores, iluminação e traços artísticos consistentes em centenas de gerações diferentes.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ══════════ 6. PREÇOS ══════════ -->
+    <section class="section pricing" id="precos" aria-labelledby="precos-titulo">
+      <div class="pricing-bg" aria-hidden="true"></div>
+
+      <div class="pricing-inner">
+        <div class="pricing-head">
+          <div class="section-header">
+            <span class="section-index">05</span>
+            <span class="section-label">// Planos</span>
+          </div>
+          <h2 id="precos-titulo">Escolha o plano ideal <span class="dim">para você ou seu time</span></h2>
+          <p class="pricing-sub">Comece gratuitamente e escale conforme sua necessidade. Todos os planos incluem acesso à trilha de aprendizado e suporte dedicado.</p>
+
+          <div class="billing-toggle">
+            <button type="button" class="billing-label" data-set="monthly">Mensal</button>
+            <button type="button" class="billing-switch" role="switch" aria-checked="true" aria-label="Cobrança anual"><span class="billing-knob"></span></button>
+            <button type="button" class="billing-label is-active" data-set="annual">Anual</button>
+            <span class="billing-save">Economia de 55%</span>
+          </div>
+        </div>
+
+        <ul class="plans">
+          <!-- STARTER -->
+          <li class="plan">
+            <h3 class="plan-name">Starter</h3>
+            <p class="plan-for">Para quem está começando a criar com IA</p>
+            <div class="plan-price">
+              <span class="plan-old"><span class="sr-only">De </span>R$79</span>
+              <span class="sr-only">por R$ </span><span class="plan-value" data-annual="43,44" data-monthly="79">43,44</span>
+              <span class="plan-period">/mês</span>
+            </div>
+            <p class="plan-billing" data-annual="Cobrado anualmente R$ 420/ano" data-monthly="Cobrado mensalmente">Cobrado anualmente R$ 420/ano</p>
+            <a href="#" class="btn-secondary">Assinar Starter <span class="arrow">→</span></a>
+            <div class="plan-pay" role="img" aria-label="Formas de pagamento: Mastercard, Visa, Pix, Boleto e PayPal">
+              <span class="pay" aria-hidden="true">MC</span><span class="pay" aria-hidden="true">Visa</span><span class="pay" aria-hidden="true">Pix</span><span class="pay" aria-hidden="true">Boleto</span><span class="pay" aria-hidden="true">PayPal</span>
+            </div>
+            <div class="plan-quota">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5" /><path d="M8 12.5l2.7 2.7L16 9.5" /></svg>
+              1.000 Gerações<span>/ano</span>
+            </div>
+            <ul class="plan-list">
+              <li>Apenas R$0,42 por Criação</li>
+              <li>Até 3 projetos ativos</li>
+              <li>Acesso completo à biblioteca de referências</li>
+              <li>Templates de fluxos Simples</li>
+            </ul>
+          </li>
+
+          <!-- PREMIUM -->
+          <li class="plan featured">
+            <span class="plan-badge">Mais popular</span>
+            <h3 class="plan-name">Premium</h3>
+            <p class="plan-for">Para criativos que buscam uso ilimitado e flexível</p>
+            <div class="plan-price">
+              <span class="plan-old"><span class="sr-only">De </span>R$167</span>
+              <span class="sr-only">por R$ </span><span class="plan-value" data-annual="91,42" data-monthly="167">91,42</span>
+              <span class="plan-period">/mês</span>
+            </div>
+            <p class="plan-billing" data-annual="Cobrado anualmente R$ 1.097/ano" data-monthly="Cobrado mensalmente">Cobrado anualmente R$ 1.097/ano</p>
+            <a href="#" class="btn-primary">Assinar Premium <span class="arrow">→</span></a>
+            <div class="plan-pay" role="img" aria-label="Formas de pagamento: Mastercard, Visa, Pix, Boleto e PayPal">
+              <span class="pay" aria-hidden="true">MC</span><span class="pay" aria-hidden="true">Visa</span><span class="pay" aria-hidden="true">Pix</span><span class="pay" aria-hidden="true">Boleto</span><span class="pay" aria-hidden="true">PayPal</span>
+            </div>
+            <div class="plan-quota">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5" /><path d="M8 12.5l2.7 2.7L16 9.5" /></svg>
+              3.000 Gerações<span>/ano</span>
+            </div>
+            <ul class="plan-list">
+              <li>Apenas R$0,37 por arte gerada</li>
+              <li>Projetos ilimitados</li>
+              <li>Templates de fluxos Premium</li>
+              <li>Acesso completo à biblioteca de referências</li>
+              <li>Acesso antecipado a novas ferramentas</li>
+            </ul>
+          </li>
+
+          <!-- ENTERPRISE -->
+          <li class="plan">
+            <span class="plan-badge">Profissional</span>
+            <h3 class="plan-name">Enterprise</h3>
+            <p class="plan-for">Para profissionais escalando sua produção de conteúdo</p>
+            <div class="plan-price">
+              <span class="plan-old"><span class="sr-only">De </span>R$347</span>
+              <span class="sr-only">por R$ </span><span class="plan-value" data-annual="216,42" data-monthly="347">216,42</span>
+              <span class="plan-period">/mês</span>
+            </div>
+            <p class="plan-billing" data-annual="Cobrado anualmente R$ 2.597/ano" data-monthly="Cobrado mensalmente">Cobrado anualmente R$ 2.597/ano</p>
+            <a href="#" class="btn-primary">Acessar Enterprise <span class="arrow">→</span></a>
+            <div class="plan-pay" role="img" aria-label="Formas de pagamento: Mastercard, Visa, Pix, Boleto e PayPal">
+              <span class="pay" aria-hidden="true">MC</span><span class="pay" aria-hidden="true">Visa</span><span class="pay" aria-hidden="true">Pix</span><span class="pay" aria-hidden="true">Boleto</span><span class="pay" aria-hidden="true">PayPal</span>
+            </div>
+            <div class="plan-quota">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5" /><path d="M8 12.5l2.7 2.7L16 9.5" /></svg>
+              7.200 Gerações<span>/ano</span>
+            </div>
+            <ul class="plan-list">
+              <li>Apenas R$0,32 por arte gerada</li>
+              <li>Projetos ilimitados</li>
+              <li>Templates essenciais</li>
+              <li>Acesso completo à biblioteca de referências</li>
+              <li>Acesso antecipado a novas ferramentas</li>
+            </ul>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ══════════ 7. PERGUNTAS FREQUENTES ══════════ -->
+    <section class="section faq" id="faq" aria-labelledby="faq-titulo">
+      <div class="faq-inner">
+        <div class="faq-head">
+          <div class="section-header">
+            <span class="section-index">06</span>
+            <span class="section-label">// FAQ</span>
+          </div>
+          <h2 id="faq-titulo">Perguntas <span class="dim">mais frequentes</span></h2>
+        </div>
+
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary>
+              <span class="faq-num" aria-hidden="true">01</span>
+              <span class="faq-q">Preciso saber escrever prompts para usar o Gravyx?</span>
+              <span class="faq-icon" aria-hidden="true"></span>
+            </summary>
+            <div class="faq-answer">
+              <p>Não! O Gravyx foi desenhado para que você não precise ser um "engenheiro de prompt". Nossa interface estruturada em nodes e os templates prontos guiam sua criação.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>
+              <span class="faq-num" aria-hidden="true">02</span>
+              <span class="faq-q">Para quantos projetos ou clientes consigo usar?</span>
+              <span class="faq-icon" aria-hidden="true"></span>
+            </summary>
+            <div class="faq-answer">
+              <p>Depende do seu plano. O plano Starter permite até 3 projetos ativos, enquanto os planos superiores oferecem projetos ilimitados para atender toda sua demanda de clientes.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>
+              <span class="faq-num" aria-hidden="true">03</span>
+              <span class="faq-q">Funciona para qual tipo de conteúdo visual?</span>
+              <span class="faq-icon" aria-hidden="true"></span>
+            </summary>
+            <div class="faq-answer">
+              <p>Praticamente tudo. Social media, flyers, fotos de produto, identidades visuais, fotografias realistas e artes conceituais.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>
+              <span class="faq-num" aria-hidden="true">04</span>
+              <span class="faq-q">Em quanto tempo vejo resultado?</span>
+              <span class="faq-icon" aria-hidden="true"></span>
+            </summary>
+            <div class="faq-answer">
+              <p>Nos primeiros minutos! A plataforma é tão simples que você consegue gerar sua primeira arte de alta qualidade logo após acessar. Com a trilha de aprendizado, em poucos dias você já domina todas as ferramentas.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════ 8. SUPORTE E RODAPÉ ══════════ -->
+    <section class="closing" id="contato" aria-labelledby="suporte-titulo">
+      <div class="closing-inner">
+        <div class="support">
+          <div class="support-text">
+            <div class="section-header">
+              <span class="section-index">07</span>
+              <span class="section-label">// Suporte</span>
+            </div>
+            <h2 id="suporte-titulo">Ainda tenho dúvidas <span class="dim">sobre a ferramenta!</span></h2>
+            <div class="support-action">
+              <a href="#" class="btn-primary">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" /></svg>
+                Falar com o suporte <span class="arrow">→</span>
+              </a>
+              <span class="support-note">Atendimento Rápido e Seguro!</span>
+            </div>
+          </div>
+
+          <div class="support-visual" aria-hidden="true">
+            <span class="support-ring r3"></span>
+            <span class="support-ring r2"></span>
+            <span class="support-ring r1"></span>
+            <span class="support-pulse"></span>
+            <span class="support-pulse p2"></span>
+            <span class="support-core">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" /><path d="M8.5 12h.01M12 12h.01M15.5 12h.01" stroke-width="3" /></svg>
+            </span>
+            <span class="support-dot d1"></span>
+            <span class="support-dot d2"></span>
+            <span class="support-dot d3"></span>
+          </div>
+        </div>
+
+        <footer class="site-footer">
+          <div class="footer-top">
+            <a href="#inicio" class="footer-logo" aria-label="Gravyx — voltar ao início"><img src="assets/gravyx-logo.svg" alt="Gravyx" width="562" height="113" loading="lazy"></a>
+            <nav aria-label="Links do rodapé">
+              <ul class="footer-links">
+                <li><a href="#">Políticas de Privacidade</a></li>
+                <li><a href="#">Termos de Uso</a></li>
+                <li><a href="#">Treinamentos</a></li>
+                <li><a href="#precos">Planos</a></li>
+                <li><a href="#resultados">Depoimentos</a></li>
+                <li><a href="#funcionalidades">Sobre</a></li>
+              </ul>
+            </nav>
+          </div>
+          <div class="footer-bottom">
+            <p class="footer-copy">Copyright 2026 Gravyx. Todos os direitos reservados.</p>
+            <p class="footer-disclaimer"><strong>ESTE SITE NÃO É DO FACEBOOK:</strong> Este site não faz parte do site do Facebook ou do Facebook Inc. Além disso, este site NÃO é endossado pelo Facebook de nenhuma maneira. FACEBOOK é uma marca comercial independente da FACEBOOK, Inc.</p>
+          </div>
+        </footer>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const toggle = document.querySelector('.topnav-toggle');
+    const menu = document.getElementById('menu');
+    toggle.addEventListener('click', () => {
+      const open = menu.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', open);
+    });
+    menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+      menu.classList.remove('open');
+      toggle.setAttribute('aria-expanded', 'false');
+    }));
+
+    // Vídeo de fundo da hero: avança e recua conforme o scroll
+    (() => {
+      const video = document.querySelector('.hero-video video');
+      const hero = document.querySelector('.hero');
+      if (!video || !hero) return;
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      let target = 0, current = 0, ready = false;
+
+      function readScroll() {
+        // o vídeo inteiro corre durante a altura da hero (ou até onde a página permite rolar)
+        const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+        const range = Math.max(1, Math.min(hero.offsetHeight, maxScroll));
+        const p = Math.min(Math.max(window.scrollY / range, 0), 1);
+        target = p * (video.duration - 0.05);
+      }
+
+      function tick() {
+        if (ready) {
+          current += (target - current) * 0.15;     // suaviza o movimento
+          if (Math.abs(target - current) < 0.001) current = target;
+          if (!video.seeking && Math.abs(video.currentTime - current) > 0.01) {
+            video.currentTime = current;
+          }
+        }
+        requestAnimationFrame(tick);
+      }
+
+      function init() {
+        if (ready) return;
+        ready = true;
+        video.pause();
+        readScroll();
+        current = target;
+        video.currentTime = current;
+        if (!reduceMotion) requestAnimationFrame(tick);
+      }
+
+      // alguns navegadores (iOS) só permitem buscar quadros depois de um play
+      const unlock = () => { video.play().then(() => video.pause()).catch(() => {}); };
+      window.addEventListener('touchstart', unlock, { once: true, passive: true });
+
+      window.addEventListener('scroll', readScroll, { passive: true });
+      window.addEventListener('resize', readScroll);
+      if (video.readyState >= 1) init();
+      else video.addEventListener('loadedmetadata', init, { once: true });
+    })();
+
+    // Preços: alterna entre cobrança mensal e anual
+    (() => {
+      const section = document.querySelector('.pricing');
+      if (!section) return;
+      const sw = section.querySelector('.billing-switch');
+      const labels = section.querySelectorAll('.billing-label');
+      const swappable = section.querySelectorAll('.plan-value, .plan-billing');
+
+      function setMode(mode) {
+        const annual = mode === 'annual';
+        if (sw.getAttribute('aria-checked') === String(annual)) return;
+        sw.setAttribute('aria-checked', String(annual));
+        labels.forEach(l => l.classList.toggle('is-active', l.dataset.set === mode));
+        section.classList.toggle('is-monthly', !annual);
+        swappable.forEach(el => {
+          el.classList.add('is-swapping');
+          setTimeout(() => {
+            el.textContent = el.dataset[mode];
+            el.classList.remove('is-swapping');
+          }, 160);
+        });
+      }
+
+      sw.addEventListener('click', () =>
+        setMode(sw.getAttribute('aria-checked') === 'true' ? 'monthly' : 'annual'));
+      labels.forEach(l => l.addEventListener('click', () => setMode(l.dataset.set)));
+    })();
+
+    // FAQ: abre e fecha com animação suave, uma pergunta aberta por vez
+    (() => {
+      const items = document.querySelectorAll('.faq-item');
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      function animate(item, open) {
+        const summary = item.querySelector('summary');
+        const closedH = summary.offsetHeight + 2; // + bordas
+        if (open) item.open = true;
+        const fullH = item.scrollHeight + 2;
+        if (reduce) { item.open = open; return; }
+        if (item._anim) item._anim.cancel();
+        item.style.overflow = 'hidden';
+        item._anim = item.animate(
+          { height: open ? [closedH + 'px', fullH + 'px'] : [fullH + 'px', closedH + 'px'] },
+          { duration: 320, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+        );
+        item._anim.onfinish = () => {
+          if (!open) item.open = false;
+          item._anim = null;
+        };
+      }
+
+      items.forEach(item => {
+        item.querySelector('summary').addEventListener('click', e => {
+          e.preventDefault();
+          const willOpen = !item.open;
+          if (willOpen) items.forEach(o => { if (o !== item && o.open) animate(o, false); });
+          animate(item, willOpen);
+        });
+      });
+    })();
+
+    // Depoimentos: duplica cada faixa para o loop infinito ficar contínuo
+    document.querySelectorAll('.marquee-track').forEach(track => {
+      const group = track.querySelector('.marquee-group');
+      const clone = group.cloneNode(true);
+      clone.setAttribute('aria-hidden', 'true');
+      track.appendChild(clone);
+    });
+
+    // Pré-visualização: miniatura em hover aparece no bloco maior
+    const posterImg = document.querySelector('.poster img');
+    const thumbs = document.querySelectorAll('.thumb');
+    const defaultSrc = posterImg.getAttribute('src');
+    let swapTimer, leaveTimer;
+
+    function showInPoster(src) {
+      if (posterImg.getAttribute('src') === src) return;
+      clearTimeout(swapTimer);
+      posterImg.classList.add('is-swapping');
+      swapTimer = setTimeout(() => {
+        posterImg.src = src;
+        posterImg.classList.remove('is-swapping');
+      }, 180);
+    }
+
+    thumbs.forEach(thumb => {
+      const src = thumb.querySelector('img').getAttribute('src');
+      thumb.addEventListener('pointerenter', () => {
+        clearTimeout(leaveTimer);
+        thumbs.forEach(t => t.classList.toggle('is-active', t === thumb));
+        showInPoster(src);
+      });
+      thumb.addEventListener('pointerleave', () => {
+        leaveTimer = setTimeout(() => {
+          thumbs.forEach(t => t.classList.remove('is-active'));
+          showInPoster(defaultSrc);
+        }, 250);
+      });
+    });
+  </script>
+</body>
+
+</html>
